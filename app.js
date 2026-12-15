@@ -1,13 +1,36 @@
 (() => {
   'use strict';
-  const contactEmail = 'kaventchou@gmail.com';
+  const contactEmail = document.querySelector('.contact-email').getAttribute('href').slice('mailto:'.length);
   const photos = [
-    {src:'assets/model-y-rear.webp',caption:'In-car setup — a space for two.',alt:'sleep jim two-person mattress viewed through the open Model Y trunk'},
-    {src:'assets/model-y-side.webp',caption:'A closer look at the sleeping surface.',alt:'Side view of the mattress over the folded rear seats'},
-    {src:'assets/frunk-storage.webp',caption:'Packed away — shown in the front trunk.',alt:'Packed sleep jim mattress bag in a vehicle front trunk'},
-    {src:'assets/carry-bag.webp',caption:'Together in one carry bag.',alt:'sleep jim branded carry bag with handles in a vehicle storage compartment'},
-    {src:'assets/pump-detail.webp',caption:'An integrated pump design.',alt:'Close-up of the mattress pump and sidewall compartment'}
-  ];
+    ['canyon','In-car setup','The sleep jim mattress inside a Model Y with the hatch open against sandstone cliffs'],
+    ['cabin','Sleeping surface','An angled view of the mattress extending toward the front seats'],
+    ['trail','At the trailhead','Model Y parked beside canyon walls with the bed set up'],
+    ['profile','Leveling profile','Side profile of the stepped underside and flat sleeping surface'],
+    ['model-y-side','Side view','The mattress resting on the folded rear seats'],
+    ['model-y-rear','Rear view','The mattress between the rear wheel arches'],
+    ['surface','Fabric detail','Fingers resting on the fabric cover'],
+    ['layers','TPU and foam construction','Illustration of the fabric, foam and TPU layers'],
+    ['pump-detail','Built-in air pump','The pump and cigarette lighter plug inside the sidewall'],
+    ['frunk-storage','Front trunk storage','The packed bag in a front trunk'],
+    ['carry-bag','Carry bag','The sleep jim carry bag with handles in a storage compartment']
+  ].map(([file,caption,alt]) => ({src:'assets/'+file+'.webp', caption, alt}));
+  const count = (index,total) => [index+1,total].map(n=>String(n).padStart(2,'0')).join(' / ');
+
+  const hero = document.querySelector('.hero-photo');
+  const fieldPhotos = photos.slice(0,3);
+  function changeScene(step) {
+    const index = (Number(hero.dataset.photo) + step + fieldPhotos.length) % fieldPhotos.length;
+    const photo = fieldPhotos[index];
+    hero.dataset.photo = index;
+    hero.setAttribute('aria-label','View photo: '+photo.caption);
+    const img = hero.querySelector('img');
+    img.src = photo.src;
+    img.alt = photo.alt;
+    document.querySelector('#hero-count').textContent = count(index,fieldPhotos.length);
+  }
+  document.querySelector('#hero-prev').addEventListener('click',()=>changeScene(-1));
+  document.querySelector('#hero-next').addEventListener('click',()=>changeScene(1));
+
   const menu = document.querySelector('.menu-toggle');
   const nav = document.querySelector('#main-nav');
   const closeMenu = () => { menu.setAttribute('aria-expanded','false'); nav.classList.remove('is-open'); };
@@ -27,7 +50,7 @@
     const photo = photos[photoIndex];
     const img = document.querySelector('#lightbox-image'); img.src = photo.src; img.alt = photo.alt;
     document.querySelector('#lightbox-caption').textContent = photo.caption;
-    document.querySelector('#lightbox-count').textContent = `${String(photoIndex+1).padStart(2,'0')} / 05`;
+    document.querySelector('#lightbox-count').textContent = count(photoIndex,photos.length);
   }
   document.querySelectorAll('[data-photo]').forEach(button => button.addEventListener('click', () => {
     updatePhoto(Number(button.dataset.photo)); photoDialog.showModal();
@@ -61,7 +84,7 @@
     const subject = `sleep jim — ${field('interest')} — ${field('company')}`;
     const body = [
       'Hello sleep jim,','',
-      `I’m interested in ${field('interest').toLowerCase()} for your Model Y two-person mattress.`, '',
+      `I’m interested in ${field('interest').toLowerCase()} for your Model Y 2-Meter Leveling Mattress.`, '',
       `Name: ${field('name')}`,`Email: ${field('email')}`,`Company / store: ${field('company')}`,
       `Website: ${field('website')||'Not provided'}`,`Estimated quantity: ${field('quantity')}`,
       '', 'Model Y versions, delivery destination and other requirements:',field('message')||'Please share the available product and wholesale information.',
