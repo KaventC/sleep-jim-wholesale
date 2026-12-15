@@ -9,7 +9,7 @@
     ['model-y-side','Side view','The mattress resting on the folded rear seats'],
     ['model-y-rear','Rear view','The mattress between the rear wheel arches'],
     ['surface','Fabric detail','Fingers resting on the fabric cover'],
-    ['layers','TPU and foam construction','Illustration of the fabric, foam and TPU layers'],
+    ['materials-en','Five-layer construction','Soft-touch fabric and 25D foam over two layers of TPU-laminated pongee joined by TPU support straps'],
     ['pump-detail','Built-in air pump','The pump and cigarette lighter plug inside the sidewall'],
     ['frunk-storage','Front trunk storage','The packed bag in a front trunk'],
     ['carry-bag','Carry bag','The sleep jim carry bag with handles in a storage compartment']

@@ -96,6 +96,17 @@
   .details-heading { display: flex; align-items: start; justify-content: space-between; gap: 30px; margin-bottom: 35px; }
   .details-heading > .eyebrow { padding-top: 5px; }
   .details-heading h2 { width: calc(47.6% - 40px); }
+  #materials { display: grid; grid-template-columns: 1.12fr 1fr; gap: clamp(30px,5vw,80px); align-items: center; margin-bottom: clamp(40px,6vw,88px); }
+  .material-photo { cursor: zoom-in; background: white; }
+  .material-photo img { height: auto; }
+  .material-photo:hover img { transform: none; }
+  .material-copy h3 { font-size: clamp(32px,3vw,48px); letter-spacing: -.045em; }
+  .material-copy p { margin-top: 10px; color: var(--muted); }
+  .material-copy ol { list-style: none; padding: 0; margin: 22px 0 12px; counter-reset: layer; }
+  .material-copy li { position: relative; padding: 13px 0 13px 38px; border-top: 1px solid var(--line); font-size: 15px; color: var(--muted); line-height: 1.5; }
+  .material-copy li::before { counter-increment: layer; content: counter(layer, decimal-leading-zero); position: absolute; left: 0; top: 16px; color: #556842; font-size: 13px; }
+  .material-copy strong { display: block; font-size: 17px; font-weight: 500; color: var(--ink); }
+  .material-copy .text-link { min-height: 44px; padding-block: 8px; }
   .detail-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; }
   .detail-cards .photo-trigger { width: 100%; aspect-ratio: 1.4; }
   .detail-card-copy { margin-top: 22px; }
@@ -219,6 +230,11 @@
     .contact-email { gap: 10px; font-size: 14px; }
     .form-row { gap: 0; grid-template-columns: 1fr; }
     .form-title h3 { font-size: 21px; }
+  }
+  @media (max-width: 900px) {
+    #materials { grid-template-columns: 1fr; max-width: 630px; margin-inline: auto; }
+    .photo-dialog .lightbox-stage:has(img[src$="materials-en.webp"]) { grid-template-columns: 1fr 1fr; gap: 12px; justify-items: center; }
+    .lightbox-stage img[src$="materials-en.webp"] { grid-area: 1 / 1 / 2 / 3; height: auto; max-height: 58dvh; }
   }
   @media (max-width: 760px) {
     .hero { display: block; }
