@@ -1,0 +1,93 @@
+name: SleepJim production
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sleepjim-production
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      homepage: ${{ steps.verify.outputs.homepage }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - id: verify
+        name: Validate public assets and website
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check app.js
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          import subprocess
+          files = subprocess.check_output(['git','ls-files','-z']).decode().strip('\0').split('\0')
+          for name in files:
+              if name.startswith('.github/') or name == '.nojekyll':
+                  continue
+              assert re.fullmatch(r'index\.html|app\.js|styles\.css|assets/[A-Za-z0-9_-]+\.(?:webp|svg|png|jpe?g|avif|ico|woff2)', name), name
+              assert not Path(name).is_symlink() and Path(name).stat().st_size, name
+          html = Path('index.html').read_text()
+          js = Path('app.js').read_text()
+          assert 'SleepJim' in html and 'https://sleepjim.com/' in html
+          assert 'mailto:' in html and 'inquiry-form' in html
+          assert 'sleep jim' not in (html+js).lower()
+          images = set(re.findall(r'assets/[\w.-]+',html))
+          images.update('assets/'+base+'.webp' for base in re.findall(r"\['([\w-]+)','",js))
+          for image in images:
+              assert image in files, image
+          assert 'assets/materials-en.webp' in images
+          assert Path('styles.css').stat().st_size
+          PY
+          echo "homepage=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    environment:
+      name: sleepjim-production
+      url: https://sleepjim.com/
+    permissions: {}
+    steps:
+      - name: Publish this main commit through restricted SSH
+        shell: bash
+        env:
+          SJ_HOST: ${{ secrets.SJ_HOST }}
+          SJ_PORT: ${{ secrets.SJ_PORT }}
+          SJ_HOST_KEY: ${{ secrets.SJ_HOST_KEY }}
+          SJ_KEY: ${{ secrets.SJ_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          work=$(mktemp -d)
+          trap 'rm -f "$work/key" "$work/hosts"; rmdir "$work"' EXIT
+          printf '%s\n' "$SJ_KEY" > "$work/key"
+          printf '%s\n' "$SJ_HOST_KEY" > "$work/hosts"
+          unset SJ_KEY
+          connection=(ssh -T -F /dev/null -o BatchMode=yes -o StrictHostKeyChecking=yes
+            -o UserKnownHostsFile="$work/hosts" -o IdentitiesOnly=yes -o ConnectTimeout=15
+            -o ConnectionAttempts=3 -o ServerAliveInterval=15 -i "$work/key" -p "$SJ_PORT"
+            "sleepjim-deploy@$SJ_HOST")
+          "${connection[@]}" "deploy $GITHUB_SHA"
+          test "$("${connection[@]}" status)" = "$GITHUB_SHA"
+      - name: Verify public HTTPS content and www redirect
+        env:
+          EXPECTED: ${{ needs.check.outputs.homepage }}
+        run: |
+          set -euo pipefail
+          curl -fsS --retry 3 --max-time 30 "https://sleepjim.com/?release=$GITHUB_SHA" -o "$RUNNER_TEMP/site"
+          echo "$EXPECTED  $RUNNER_TEMP/site" | sha256sum -c -
+          test "$(curl -fsSI --retry 2 --max-time 20 -o /dev/null -w '%{redirect_url}' https://www.sleepjim.com/)" = "https://sleepjim.com/"
