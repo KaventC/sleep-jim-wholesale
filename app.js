@@ -2,7 +2,7 @@
   'use strict';
   const contactEmail = document.querySelector('.contact-email').getAttribute('href').slice('mailto:'.length);
   const photos = [
-    ['canyon','In-car setup','The sleep jim mattress inside a Model Y with the hatch open against sandstone cliffs'],
+    ['canyon','In-car setup','The SleepJim mattress inside a Model Y with the hatch open against sandstone cliffs'],
     ['cabin','Sleeping surface','An angled view of the mattress extending toward the front seats'],
     ['trail','At the trailhead','Model Y parked beside canyon walls with the bed set up'],
     ['profile','Leveling profile','Side profile of the stepped underside and flat sleeping surface'],
@@ -12,7 +12,7 @@
     ['materials-en','Five-layer construction','Soft-touch fabric and 25D foam over two layers of TPU-laminated pongee joined by TPU support straps'],
     ['pump-detail','Built-in air pump','The pump and cigarette lighter plug inside the sidewall'],
     ['frunk-storage','Front trunk storage','The packed bag in a front trunk'],
-    ['carry-bag','Carry bag','The sleep jim carry bag with handles in a storage compartment']
+    ['carry-bag','Carry bag','The SleepJim carry bag with handles in a storage compartment']
   ].map(([file,caption,alt]) => ({src:'assets/'+file+'.webp', caption, alt}));
   const count = (index,total) => [index+1,total].map(n=>String(n).padStart(2,'0')).join(' / ');
 
@@ -81,9 +81,9 @@
     if(!form.reportValidity()) return;
     const data = new FormData(form);
     const field = key => String(data.get(key)||'').trim();
-    const subject = `sleep jim — ${field('interest')} — ${field('company')}`;
+    const subject = `SleepJim — ${field('interest')} — ${field('company')}`;
     const body = [
-      'Hello sleep jim,','',
+      'Hello SleepJim,','',
       `I’m interested in ${field('interest').toLowerCase()} for your Model Y 2-Meter Leveling Mattress.`, '',
       `Name: ${field('name')}`,`Email: ${field('email')}`,`Company / store: ${field('company')}`,
       `Website: ${field('website')||'Not provided'}`,`Estimated quantity: ${field('quantity')}`,
@@ -109,7 +109,7 @@
   });
   document.querySelector('#download-inquiry').addEventListener('click',() => {
     const url = URL.createObjectURL(new Blob([currentInquiry],{type:'text/plain;charset=utf-8'}));
-    const link = document.createElement('a');link.href = url;link.download = 'sleep-jim-wholesale-inquiry.txt';
+    const link = document.createElement('a');link.href = url;link.download = 'SleepJim-wholesale-inquiry.txt';
     document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
     status.textContent = 'Inquiry downloaded. Email it to '+contactEmail+' when you’re ready.';
   });
